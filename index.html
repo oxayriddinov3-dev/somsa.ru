@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faqat Somsa — Issiq Somsa Menyusi va Savat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #fffbeb; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-stone-800">
+
+  <!-- Yuqori panel -->
+  <header class="bg-amber-900 text-amber-50 sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-stone-950 flex items-center justify-center text-xl font-extrabold shadow">
+          <i class="fas fa-fire-flame-curved"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">FAQAT SOMSA</h1>
+          <p class="text-xs text-amber-200 hidden sm:block">Issiq somsa menyusi</p>
+        </div>
+      </div>
+
+      <button onclick="toggleCartDrawer(true)" class="relative bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition flex items-center space-x-2">
+        <i class="fas fa-shopping-basket"></i>
+        <span>Savat</span>
+        <span id="cart-badge" class="bg-stone-950 text-amber-400 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SOMSAXONA EGASI KIRISH OYNASI -->
+  <div id="owner-login-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeOwnerLogin()" class="fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+    <div class="relative z-10 bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 border border-amber-200">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-900 text-amber-300 flex items-center justify-center">
+            <i class="fas fa-user-shield"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-stone-900">Somsaxona egasi kirishi</h2>
+            <p class="text-xs text-stone-500">Somsalarni qo‘shish va o‘zgartirish</p>
+          </div>
+        </div>
+        <button onclick="closeOwnerLogin()" class="text-stone-400 hover:text-stone-700">
+          <i class="fas fa-times text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitOwnerLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Login</label>
+          <input id="owner-user-input" type="text" required placeholder="Loginni kiriting" class="w-full border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Parol</label>
+          <input id="owner-pass-input" type="password" required placeholder="Parolni kiriting" class="w-full border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+        </div>
+        <p id="owner-login-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          Login yoki parol noto‘g‘ri!
+        </p>
+        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm py-2.5 rounded-xl shadow transition">
+          Kirish
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Asosiy kontent -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- SOTIB OLUVCHI UCHUN: FAQAT SOMSA MENYUSI, NARXI VA SAVAT -->
+    <section id="buyer-view" class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="category-tabs" class="flex flex-wrap gap-2"></div>
+        <p id="menu-count" class="text-xs font-semibold text-stone-500"></p>
+      </div>
+
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- SOMSAXONA EGASI UCHUN: FAQAT SOMSALARNI QO'SHISH, O'ZGARTIRISH VA BUYURTMALAR -->
+    <section id="owner-view" class="hidden space-y-6">
+      <div class="bg-stone-900 text-amber-50 rounded-2xl p-4 px-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center space-x-2.5 text-sm">
+          <i class="fas fa-user-check text-amber-400"></i>
+          <span><b>Somsaxona egasi</b> rejimi — somsalarni qo‘shish va narxini o‘zgartirish.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchToBuyerView()" class="text-xs font-bold bg-amber-500 hover:bg-amber-400 text-stone-950 px-3.5 py-1.5 rounded-xl transition">
+            Somsa menyusini ko‘rish
+          </button>
+          <button onclick="logoutOwner()" class="text-xs font-bold bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 px-3.5 py-1.5 rounded-xl transition">
+            <i class="fas fa-sign-out-alt mr-1"></i> Chiqish
+          </button>
+        </div>
+      </div>
+
+      <!-- Yangi somsa qo'shish -->
+      <form onsubmit="addSomsa(event)" class="bg-white p-6 rounded-2xl shadow-sm border border-amber-200 space-y-4">
+        <h3 class="text-base font-extrabold text-stone-900 flex items-center">
+          <i class="fas fa-plus-circle text-amber-600 mr-2"></i> Yangi somsa qo‘shish
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="new-name" type="text" required placeholder="Somsa nomi (masalan: Tovuq somsa)" class="border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+          <input id="new-price" type="number" min="500" step="500" required placeholder="Narxi (so'm)" class="border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+          <select id="new-category" class="border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+            <option value="Go'shtli somsa">Go'shtli somsa</option>
+            <option value="Qovoq va kartoshka somsa">Qovoq va kartoshka somsa</option>
+          </select>
+          <input id="new-desc" type="text" placeholder="Somsa haqida qisqa izoh" class="border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+        </div>
+        <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition">
+          Somsa qo‘shish
+        </button>
+      </form>
+
+      <!-- Mavjud somsalarni tahrirlash -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-amber-200 space-y-4">
+        <h3 class="text-base font-extrabold text-stone-900">Somsalar ro‘yxati (Nomi, narxi va holati)</h3>
+        <div id="owner-menu-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Kelgan somsa buyurtmalari -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-amber-200 space-y-3">
+        <h3 class="text-base font-extrabold text-stone-900">Somsa buyurtmalari</h3>
+        <div id="orders-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Savat paneli -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+    <aside class="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col justify-between z-10">
+      <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-stone-900"><i class="fas fa-shopping-basket text-amber-600 mr-2"></i> Somsa savati</h3>
+        <button onclick="toggleCartDrawer(false)" class="text-stone-500 hover:text-stone-800 text-xl">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <form onsubmit="checkoutOrder(event)" class="p-5 border-t border-stone-200 bg-amber-50/60 space-y-3">
+        <div class="flex justify-between items-center text-base font-extrabold text-stone-900">
+          <span>Jami:</span>
+          <span id="cart-total" class="text-amber-800">0 so'm</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <input id="cust-name" type="text" required placeholder="Ismingiz" class="border border-stone-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-amber-500 focus:outline-none">
+          <input id="cust-phone" type="tel" required placeholder="+998 90 ..." class="border border-stone-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-amber-500 focus:outline-none">
+        </div>
+
+        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-3 rounded-xl shadow transition">
+          Somsa buyurtma berish
+        </button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Toast xabarnoma -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-stone-900 text-amber-100 px-5 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2 text-sm font-semibold">
+    <i class="fas fa-check-circle text-amber-400"></i>
+    <span id="toast-msg">Saqlandi!</span>
+  </div>
+
+  <script>
+    const OWNER_CREDENTIALS = {
+      username: "salom dunyo",
+      password: "20072604"
+    };
+
+    const somsaApp = {
+      isOwnerAuthenticated: false,
+      isOwnerView: false,
+      selectedCategory: 'Barchasi',
+      menu: [
+        { id: 1, name: "Qo‘y go‘shtli somsa", price: 12000, category: "Go'shtli somsa", available: true, desc: "Qo‘y go‘shti, piyoz va zira solingan issiq somsa." },
+        { id: 2, name: "Qiymali somsa", price: 9000, category: "Go'shtli somsa", available: true, desc: "Mol go‘shti qiymasi va qatlama xamirli somsa." },
+        { id: 3, name: "Jizli somsa", price: 14000, category: "Go'shtli somsa", available: true, desc: "Mayda go‘sht jizi va quyuq shirasi bilan somsa." },
+        { id: 4, name: "Qovoqli somsa", price: 7000, category: "Qovoq va kartoshka somsa", available: true, desc: "Shirador qovoq va piyozli tandir somsa." },
+        { id: 5, name: "Kartoshkali somsa", price: 6000, category: "Qovoq va kartoshka somsa", available: true, desc: "Kartoshka va ko‘katli mazali somsa." }
+      ],
+      cart: [],
+      orders: []
+    };
+
+    function formatSum(num) {
+      return Number(num || 0).toLocaleString('uz-UZ') + " so'm";
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2500);
+    }
+
+    function openOwnerLogin() {
+      if (somsaApp.isOwnerAuthenticated) {
+        somsaApp.isOwnerView = true;
+        updateView();
+        renderAll();
+        return;
+      }
+      document.getElementById('owner-login-error').classList.add('hidden');
+      document.getElementById('owner-user-input').value = '';
+      document.getElementById('owner-pass-input').value = '';
+      document.getElementById('owner-login-modal').classList.remove('hidden');
+      document.getElementById('owner-user-input').focus();
+    }
+
+    function closeOwnerLogin() {
+      document.getElementById('owner-login-modal').classList.add('hidden');
+    }
+
+    function submitOwnerLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('owner-user-input').value.trim();
+      const p = document.getElementById('owner-pass-input').value.trim();
+
+      if (u === OWNER_CREDENTIALS.username && p === OWNER_CREDENTIALS.password) {
+        somsaApp.isOwnerAuthenticated = true;
+        somsaApp.isOwnerView = true;
+        closeOwnerLogin();
+        updateView();
+        renderAll();
+        showToast("Somsaxona egasi paneliga kirdingiz!");
+      } else {
+        document.getElementById('owner-login-error').classList.remove('hidden');
+      }
+    }
+
+    function switchToBuyerView() {
+      somsaApp.isOwnerView = false;
+      updateView();
+      renderAll();
+    }
+
+    function logoutOwner() {
+      somsaApp.isOwnerAuthenticated = false;
+      somsaApp.isOwnerView = false;
+      if (window.location.hash === '#egasi') {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      updateView();
+      renderAll();
+      showToast("Chiqildi");
+    }
+
+    function updateView() {
+      const showOwner = somsaApp.isOwnerAuthenticated && somsaApp.isOwnerView;
+      document.getElementById('buyer-view').classList.toggle('hidden', showOwner);
+      document.getElementById('owner-view').classList.toggle('hidden', !showOwner);
+    }
+
+    function toggleCartDrawer(open) {
+      document.getElementById('cart-drawer').classList.toggle('hidden', !open);
+      renderCart();
+    }
+
+    function setCategory(cat) {
+      somsaApp.selectedCategory = cat;
+      renderMenu();
+    }
+
+    function addToCart(id) {
+      const item = somsaApp.menu.find(m => m.id === id);
+      if (!item || !item.available) return;
+      const found = somsaApp.cart.find(c => c.id === id);
+      if (found) found.qty += 1;
+      else somsaApp.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      renderCartBadge();
+      showToast(`${item.name} savatga qo‘shildi`);
+    }
+
+    function changeQty(id, delta) {
+      const idx = somsaApp.cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      somsaApp.cart[idx].qty += delta;
+      if (somsaApp.cart[idx].qty <= 0) somsaApp.cart.splice(idx, 1);
+      renderCart();
+      renderCartBadge();
+    }
+
+    function renderCartBadge() {
+      const qty = somsaApp.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cart-badge').innerText = qty;
+    }
+
+    function renderCart() {
+      const el = document.getElementById('cart-items');
+      const total = somsaApp.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cart-total').innerText = formatSum(total);
+
+      if (!somsaApp.cart.length) {
+        el.innerHTML = `<p class="text-sm text-stone-400 text-center py-10">Savat bo‘sh</p>`;
+        return;
+      }
+
+      el.innerHTML = somsaApp.cart.map(i => `
+        <div class="flex items-center justify-between bg-stone-50 p-3 rounded-xl border border-stone-200">
+          <div>
+            <p class="text-sm font-bold text-stone-800">${i.name}</p>
+            <p class="text-xs text-stone-500">${formatSum(i.price * i.qty)}</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button type="button" onclick="changeQty(${i.id}, -1)" class="w-7 h-7 rounded-lg bg-stone-200 font-bold text-sm">-</button>
+            <span class="text-sm font-extrabold w-5 text-center">${i.qty}</span>
+            <button type="button" onclick="changeQty(${i.id}, 1)" class="w-7 h-7 rounded-lg bg-amber-500 font-bold text-sm">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkoutOrder(e) {
+      e.preventDefault();
+      if (!somsaApp.cart.length) {
+        showToast("Savatga somsa qo‘shing!");
+        return;
+      }
+      const customer = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const total = somsaApp.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const summary = somsaApp.cart.map(i => `${i.name} x${i.qty}`).join(', ');
+
+      somsaApp.orders.unshift({
+        id: "B-" + Math.floor(100 + Math.random() * 899),
+        customer,
+        phone,
+        summary,
+        total,
+        status: "Yangi"
+      });
+
+      somsaApp.cart = [];
+      document.getElementById('cust-name').value = '';
+      document.getElementById('cust-phone').value = '';
+      toggleCartDrawer(false);
+      renderAll();
+      showToast("Somsa buyurtmangiz qabul qilindi!");
+    }
+
+    function renderMenu() {
+      const cats = ["Barchasi", "Go'shtli somsa", "Qovoq va kartoshka somsa"];
+      document.getElementById('category-tabs').innerHTML = cats.map(c => `
+        <button onclick="setCategory('${c}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${somsaApp.selectedCategory === c ? 'bg-amber-800 text-white shadow' : 'bg-white text-stone-700 border border-amber-200 hover:bg-amber-100'}">
+          ${c}
+        </button>
+      `).join('');
+
+      const list = somsaApp.selectedCategory === 'Barchasi'
+        ? somsaApp.menu
+        : somsaApp.menu.filter(m => m.category === somsaApp.selectedCategory);
+
+      document.getElementById('menu-count').innerText = `${list.length} xil somsa`;
+
+      document.getElementById('menu-grid').innerHTML = list.map(item => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200/80 flex flex-col justify-between ${!item.available ? 'opacity-60' : ''}">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg">${item.category}</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${item.available ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">
+                ${item.available ? 'Sotuvda bor' : 'Tugadi'}
+              </span>
+            </div>
+            <h3 class="text-lg font-extrabold text-stone-900">${item.name}</h3>
+            <p class="text-xs text-stone-600 mt-1.5">${item.desc}</p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between">
+            <span class="text-base font-extrabold text-amber-900">${formatSum(item.price)}</span>
+            <button onclick="addToCart(${item.id})" ${!item.available ? 'disabled' : ''} class="bg-amber-500 hover:bg-amber-400 disabled:bg-stone-300 text-stone-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition flex items-center space-x-1.5">
+              <i class="fas fa-plus"></i>
+              <span>Savatga</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addSomsa(e) {
+      e.preventDefault();
+      if (!somsaApp.isOwnerAuthenticated) return;
+      const name = document.getElementById('new-name').value.trim();
+      const price = Number(document.getElementById('new-price').value);
+      const category = document.getElementById('new-category').value;
+      const desc = document.getElementById('new-desc').value.trim() || "Yangi pishirilgan issiq somsa.";
+
+      if (!name || !price) return;
+      somsaApp.menu.push({ id: Date.now(), name, price, category, available: true, desc });
+      document.getElementById('new-name').value = '';
+      document.getElementById('new-price').value = '';
+      document.getElementById('new-desc').value = '';
+      renderAll();
+      showToast(`"${name}" qo‘shildi`);
+    }
+
+    function editSomsaField(id, field, value) {
+      if (!somsaApp.isOwnerAuthenticated) return;
+      const item = somsaApp.menu.find(m => m.id === id);
+      if (!item) return;
+      if (field === 'price') item.price = Math.max(500, Number(value) || item.price);
+      else item[field] = value.trim() || item[field];
+      renderMenu();
+      showToast("O‘zgarish saqlandi");
+    }
+
+    function toggleAvailable(id) {
+      if (!somsaApp.isOwnerAuthenticated) return;
+      const item = somsaApp.menu.find(m => m.id === id);
+      if (item) {
+        item.available = !item.available;
+        renderAll();
+        showToast(`${item.name}: ${item.available ? 'Sotuvda bor' : 'Tugadi'}`);
+      }
+    }
+
+    function deleteSomsa(id) {
+      if (!somsaApp.isOwnerAuthenticated) return;
+      somsaApp.menu = somsaApp.menu.filter(m => m.id !== id);
+      renderAll();
+      showToast("Somsa o‘chirildi");
+    }
+
+    function cycleOrderStatus(id) {
+      if (!somsaApp.isOwnerAuthenticated) return;
+      const order = somsaApp.orders.find(o => o.id === id);
+      if (!order) return;
+      const states = ["Yangi", "Tayyorlanmoqda", "Topshirildi"];
+      order.status = states[(states.indexOf(order.status) + 1) % states.length];
+      renderOwner();
+      showToast(`${order.id}: ${order.status}`);
+    }
+
+    function renderOwner() {
+      if (!somsaApp.isOwnerAuthenticated) return;
+
+      document.getElementById('owner-menu-list').innerHTML = somsaApp.menu.map(item => `
+        <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+          <input type="text" value="${item.name}" onchange="editSomsaField(${item.id}, 'name', this.value)" class="sm:col-span-4 border border-stone-300 rounded-lg px-2.5 py-1.5 text-sm font-bold bg-white">
+          <input type="number" step="500" value="${item.price}" onchange="editSomsaField(${item.id}, 'price', this.value)" class="sm:col-span-3 border border-stone-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-amber-900 bg-white">
+          <div class="sm:col-span-5 flex items-center justify-end gap-2">
+            <button onclick="toggleAvailable(${item.id})" class="text-xs font-bold px-3 py-1.5 rounded-lg border ${item.available ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}">
+              ${item.available ? 'Sotuvda bor' : 'Tugadi'}
+            </button>
+            <button onclick="deleteSomsa(${item.id})" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">
+              O‘chirish
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('orders-list').innerHTML = somsaApp.orders.length ? somsaApp.orders.map(o => `
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-extrabold text-stone-900">#${o.id} • ${o.customer} (${o.phone}) — <span class="text-amber-800">${formatSum(o.total)}</span></p>
+            <p class="text-xs text-stone-600 mt-0.5">${o.summary}</p>
+          </div>
+          <button onclick="cycleOrderStatus('${o.id}')" class="text-xs font-extrabold bg-stone-900 text-amber-300 px-3 py-1.5 rounded-lg">
+            ${o.status}
+          </button>
+        </div>
+      `).join('') : `<p class="text-sm text-stone-400">Hozircha somsa buyurtmasi yo‘q.</p>`;
+    }
+
+    function renderAll() {
+      renderMenu();
+      renderCartBadge();
+      renderOwner();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'E' || e.key === 'e')) {
+        e.preventDefault();
+        openOwnerLogin();
+      }
+    });
+
+    if (window.location.hash === '#egasi') {
+      openOwnerLogin();
+    }
+
+    updateView();
+    renderAll();
+  </script>
+</body>
+</html>
